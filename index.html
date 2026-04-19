@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Matematika Kelas 5</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            width: 90%;
+            max-width: 500px;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .btn-math {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translateY(0);
+        }
+
+        .btn-math:active {
+            transform: translateY(4px);
+        }
+
+        .answer-btn {
+            background: white;
+            border: 2px solid #e2e8f0;
+            padding: 1rem;
+            border-radius: 1rem;
+            font-weight: 600;
+            font-size: 1.25rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .answer-btn:hover {
+            border-color: #667eea;
+            background: #f8faff;
+        }
+
+        .correct {
+            background-color: #48bb78 !important;
+            color: white !important;
+            border-color: #38a169 !important;
+        }
+
+        .wrong {
+            background-color: #f56565 !important;
+            color: white !important;
+            border-color: #e53e3e !important;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .animate-shake {
+            animation: shake 0.2s ease-in-out 0s 2;
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: #edf2f7;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #667eea;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        #music-control {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            cursor: pointer;
+            z-index: 10;
+            background: #f3f4f6;
+            padding: 0.5rem;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+<!-- Audio Element -->
+<audio id="bg-music" loop>
+    <source src="https://github.com/citradna3004-ops/musicgim1/raw/refs/heads/main/Jarak_Antara_X_dan_Y.mp3" type="audio/mpeg">
+</audio>
+
+<div class="glass-card" id="game-container">
+    <!-- Music Toggle -->
+    <div id="music-control" onclick="toggleMusic()">
+        <span id="music-icon">🔇</span>
+    </div>
+
+    <!-- Start Screen -->
+    <div id="start-screen">
+        <div class="mb-6">
+            <span class="text-5xl">🚀</span>
+        </div>
+        <h1 class="text-3xl font-extrabold text-gray-800 mb-2">Math Quest</h1>
+        <p class="text-gray-600 mb-8">Siap menjadi jawara matematika kelas 5?</p>
+        <button onclick="startGame()" class="btn-math w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-8 rounded-2xl text-xl shadow-lg">
+            Mulai Bermain!
+        </button>
+        <p class="text-xs text-gray-400 mt-4 italic">*Musik akan dimulai saat tombol diklik</p>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="game-screen" class="hidden">
+        <div class="flex justify-between items-center mb-4">
+            <div class="text-left">
+                <p class="text-xs text-gray-500 uppercase font-bold tracking-wider">Skor</p>
+                <p id="score-display" class="text-2xl font-black text-indigo-600">0</p>
+            </div>
+            <div class="text-right">
+                <p class="text-xs text-gray-500 uppercase font-bold tracking-wider">Level</p>
+                <p id="level-display" class="text-2xl font-black text-purple-600">1</p>
+            </div>
+        </div>
+
+        <div class="progress-bar">
+            <div id="progress-fill" class="progress-fill"></div>
+        </div>
+
+        <div id="problem-container" class="py-8">
+            <h2 id="question-text" class="text-4xl font-bold text-gray-800 mb-8 tracking-tighter"></h2>
+            <div id="options-grid" class="grid grid-cols-2 gap-4">
+                <!-- Tombol jawaban akan muncul di sini -->
+            </div>
+        </div>
+
+        <p id="feedback" class="mt-6 font-semibold h-6"></p>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="result-screen" class="hidden">
+        <h2 class="text-3xl font-extrabold text-gray-800 mb-4">Hebat! 🎉</h2>
+        <div class="bg-indigo-50 rounded-2xl p-6 mb-8">
+            <p class="text-gray-600 mb-1">Skor Akhir Kamu:</p>
+            <p id="final-score" class="text-6xl font-black text-indigo-600"></p>
+        </div>
+        <button onclick="restartGame()" class="btn-math w-full bg-gray-800 hover:bg-black text-white font-bold py-4 px-8 rounded-2xl text-xl shadow-lg">
+            Main Lagi
+        </button>
+    </div>
+</div>
+
+<script>
+    let score = 0;
+    let currentLevel = 1;
+    let questionsCount = 0;
+    const maxQuestions = 10;
+    let currentAnswer = 0;
+    let canAnswer = true;
+    
+    const bgMusic = document.getElementById('bg-music');
+    let isMusicPlaying = false;
+
+    function toggleMusic() {
+        if (isMusicPlaying) {
+            bgMusic.pause();
+            document.getElementById('music-icon').innerText = '🔇';
+        } else {
+            bgMusic.play().catch(e => console.log("Interaksi user diperlukan untuk memulai audio."));
+            document.getElementById('music-icon').innerText = '🔊';
+        }
+        isMusicPlaying = !isMusicPlaying;
+    }
+
+    function startGame() {
+        // Start music on first interaction
+        if (!isMusicPlaying) {
+            toggleMusic();
+        }
+
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('game-screen').classList.remove('hidden');
+        document.getElementById('result-screen').classList.add('hidden');
+        score = 0;
+        currentLevel = 1;
+        questionsCount = 0;
+        updateUI();
+        generateQuestion();
+    }
+
+    function generateQuestion() {
+        canAnswer = true;
+        document.getElementById('feedback').innerText = '';
+        
+        let num1, num2, num3, operator, questionStr, answer;
+
+        // Logika Level Kelas 5 SD
+        if (currentLevel === 1) { // Penjumlahan & Pengurangan
+            num1 = Math.floor(Math.random() * 500) + 100;
+            num2 = Math.floor(Math.random() * 500) + 100;
+            if (Math.random() > 0.5) {
+                operator = '+';
+                answer = num1 + num2;
+            } else {
+                operator = '-';
+                if (num1 < num2) [num1, num2] = [num2, num1];
+                answer = num1 - num2;
+            }
+            questionStr = `${num1} ${operator} ${num2}`;
+        } 
+        else if (currentLevel === 2) { // Perkalian & Pembagian
+            num1 = Math.floor(Math.random() * 15) + 2;
+            num2 = Math.floor(Math.random() * 12) + 2;
+            if (Math.random() > 0.5) {
+                operator = '×';
+                answer = num1 * num2;
+            } else {
+                operator = '÷';
+                answer = num1;
+                num1 = num1 * num2; 
+            }
+            questionStr = `${num1} ${operator} ${num2}`;
+        }
+        else { // Operasi Campuran
+            num1 = Math.floor(Math.random() * 20) + 5;
+            num2 = Math.floor(Math.random() * 10) + 2;
+            num3 = Math.floor(Math.random() * 50) + 10;
+            answer = (num1 * num2) + num3;
+            questionStr = `(${num1} × ${num2}) + ${num3}`;
+        }
+
+        currentAnswer = answer;
+        document.getElementById('question-text').innerText = questionStr + " = ?";
+        
+        generateOptions(answer);
+    }
+
+    function generateOptions(correctAnswer) {
+        const grid = document.getElementById('options-grid');
+        grid.innerHTML = '';
+        
+        let options = [correctAnswer];
+        while (options.length < 4) {
+            let offset = Math.floor(Math.random() * 20) - 10;
+            if (offset === 0) offset = 5;
+            let wrong = correctAnswer + offset;
+            if (!options.includes(wrong) && wrong >= 0) {
+                options.push(wrong);
+            }
+        }
+
+        options.sort(() => Math.random() - 0.5);
+
+        options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'answer-btn';
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(opt, btn);
+            grid.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selected, btn) {
+        if (!canAnswer) return;
+        canAnswer = false;
+
+        const feedback = document.getElementById('feedback');
+        
+        if (selected === currentAnswer) {
+            score += 10;
+            btn.classList.add('correct');
+            feedback.innerText = "Bagus! Jawaban Benar 🌟";
+            feedback.style.color = "#38a169";
+        } else {
+            btn.classList.add('wrong');
+            document.getElementById('game-container').classList.add('animate-shake');
+            setTimeout(() => {
+                document.getElementById('game-container').classList.remove('animate-shake');
+            }, 500);
+            feedback.innerText = `Kurang tepat. Jawaban: ${currentAnswer}`;
+            feedback.style.color = "#e53e3e";
+        }
+
+        questionsCount++;
+        if (questionsCount % 3 === 0 && currentLevel < 3) {
+            currentLevel++;
+        }
+
+        setTimeout(() => {
+            if (questionsCount >= maxQuestions) {
+                endGame();
+            } else {
+                updateUI();
+                generateQuestion();
+            }
+        }, 1500);
+    }
+
+    function updateUI() {
+        document.getElementById('score-display').innerText = score;
+        document.getElementById('level-display').innerText = currentLevel;
+        const progress = (questionsCount / maxQuestions) * 100;
+        document.getElementById('progress-fill').style.width = `${progress}%`;
+    }
+
+    function endGame() {
+        document.getElementById('game-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+        document.getElementById('final-score').innerText = score;
+    }
+
+    function restartGame() {
+        startGame();
+    }
+</script>
+
+</body>
+</html>
